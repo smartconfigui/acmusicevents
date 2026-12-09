@@ -215,6 +215,27 @@ const CONFIG = {
   <div class="p-6" id="buy-content"><!-- js --></div>
 </aside>
 
+<!-- Etkinlik linkiyle gelindiyse (bkz. <head>'teki ?e= çözücü) bilet panelini
+     HEMEN, iskeletle aç: yavaş bağlantıda sayfanın kalanı (gömülü kütüphaneler,
+     events.js) inerken ziyaretçi boş ana sayfa görüp "link çalışmadı" sanmasın.
+     Veri gelince loadEvents() gerçek formu basar ya da (satılamıyorsa) kapatır. -->
+<script>
+if (window.__EVENT_FROM_URL) {
+  window.__EARLY_PANEL = true;
+  document.getElementById('buy-content').innerHTML =
+    '<div class="flex items-start justify-between mb-6"><div>' +
+    '<p class="font-mono text-[11px] uppercase tracking-[.2em] text-glow">Tickets</p>' +
+    '<h3 id="buy-title" class="display text-3xl uppercase leading-tight mt-1">One sec…</h3></div>' +
+    '<button onclick="window.__EVENT_FROM_URL=null;document.getElementById(\'buy-overlay\').classList.add(\'hidden\');document.getElementById(\'buy-panel\').classList.add(\'translate-x-full\')" aria-label="Close" class="text-dim hover:text-paper text-2xl leading-none px-2">×</button></div>' +
+    '<div class="flex flex-col gap-3" role="status" aria-label="Loading">' +
+    '<div class="sk" style="width:100%;height:46px"></div><div class="sk" style="width:100%;height:46px"></div>' +
+    '<div class="sk" style="width:60%;height:30px"></div><div class="sk" style="width:100%;height:46px"></div></div>' +
+    '<p class="text-dim text-sm text-center mt-5">Loading tickets…</p>';
+  document.getElementById('buy-overlay').classList.remove('hidden');
+  document.getElementById('buy-panel').classList.remove('translate-x-full');
+}
+</script>
+
 <!-- poster lightbox: liste thumbnail'ine tıklanınca afiş büyür. DOM'da
      buy panel'den SONRA durur ki ikisi de açıksa (masaüstünde mümkün,
      panel 420px'lik bir şerit) aynı z-50'de bile üstte kalsın. -->
@@ -2840,6 +2861,7 @@ function openBuy(id) {
 }
 function closeBuy() {
   pendingBuyId = null;
+  window.__EVENT_FROM_URL = null; // erken iskelet kapatıldıysa veri gelince yeniden açılmasın
   $('#buy-overlay').classList.add('hidden');
   $('#buy-panel').classList.add('translate-x-full');
 }
@@ -3539,6 +3561,8 @@ async function loadEvents() {
     const ev = EVENTS.find(e => e.event_id === id);
     if (ev && parseDT(ev.date_time) >= new Date() && !soldOut(ev) && !String(ev.ticket_url || '').trim() && ev.tiers && ev.tiers.length) {
       openBuy(id);
+    } else if (window.__EARLY_PANEL) {
+      closeBuy(); // erken açılan iskelet: etkinlik satılamıyor/bulunamadı
     }
   }
   if (pendingBuyId) { const id = pendingBuyId; pendingBuyId = null; openBuy(id); }
