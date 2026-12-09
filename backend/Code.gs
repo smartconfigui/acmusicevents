@@ -698,7 +698,9 @@ function scanVenmo() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
-    var q = 'from:venmo@venmo.com subject:"paid you" newer_than:7d' +
+    // Konu satırı hesaba göre değişiyor ("X paid you $Y" ya da "X paid $Y to your
+    // Venmo account…") — ortak kelime "paid"; kendi yaptığın ödemeler hariç.
+    var q = 'from:venmo@venmo.com subject:paid -subject:"you paid" newer_than:7d' +
             ' -label:' + LBL_AUTO + ' -label:' + LBL_MANUAL;
     var threads = GmailApp.search(q, 0, 20);
     if (!threads.length) return;

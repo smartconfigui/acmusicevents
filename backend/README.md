@@ -82,7 +82,9 @@ Orders sayfasına `pending` olarak düşürür.
   "List" sekmesi etkinlik bazlı isim listesi: ara, tıkla, check-in.
   Misafir kendi QR linkini açarsa sadece bilet durumunu görür, işaretleyemez.
 - **Venmo otomasyonu (V1.5):** 5 dakikada bir Gmail'deki Venmo makbuzları
-  taranır ("X paid you $Y"); nottaki sipariş kodu + tutar eşleşirse sipariş
+  taranır (konusunda "paid" geçen Venmo mailleri; makbuzlar script'in
+  çalıştığı hesabın Gmail'ine düşmeli, başka adrese gidiyorsa oraya otomatik
+  yönlendirme kur); nottaki sipariş kodu + tutar eşleşirse sipariş
   otomatik `confirmed` olur ve QR bilet maili anında gider (notes kolonuna
   "venmo-otomatik" düşer). İşlenen mailler Gmail'de `acmusic-otomatik`
   etiketi alır; kodu okunamayan/eşleşmeyenler `acmusic-manuel-bak` etiketine
